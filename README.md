@@ -90,12 +90,19 @@ only the new Neon connection string.
 Railway account plans, trial allowances, and usage-based charges can change.
 Check the current pricing and limits before deploying.
 
-## Initial administrator sign-in
+## Initial administrator setup
 
-- Username: `admin`
-- Temporary password: `ChangeMe123!`
+`schema.sql` does not create a shared administrator password. Before
+deployment, create the first account using a secure environment-controlled
+administration process:
 
-Change this password immediately from **Account & Users** after signing in. The initial admin is inserted by `schema.sql` only if the username does not already exist.
+1. Generate a unique, strong temporary password through a password manager.
+2. Insert or update the administrator with a Bcrypt hash; never insert plaintext.
+3. Require the administrator to change the temporary password after first sign-in.
+4. Store database credentials and JWT secrets only in deployment environment variables.
+
+Existing `users` and `password_hash` records are never modified by the
+schema or migration scripts.
 
 ## Recommended setup order
 
@@ -112,3 +119,28 @@ Change this password immediately from **Account & Users** after signing in. The 
 - Run `schema.sql` once before starting the app. Do not repeatedly drop or recreate tables.
 - Sales and purchase entries update their related stock within a single database transaction.
 - This is a learning/development baseline. Before real commercial deployment, add backups, audit logs, stronger role permissions, tax/receipt rules, and deployment secrets management.
+
+## Phase 1 security configuration
+
+Set these environment variables in the deployment service or local `.env` file:
+
+- `DATABASE_URL`: Neon PostgreSQL connection string.
+- `CORS_ORIGINS`: comma-separated Streamlit/frontend origins.
+- `JWT_SECRET_KEY`: a random secret containing at least 32 characters.
+- `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`: token lifetime; the default is 60 minutes.
+- `ENVIRONMENT`: use `production` to require explicit CORS configuration.
+
+Before changing an existing database, review and back up it. Apply
+`database/migrations/001_role_compatibility.sql` once through the Neon SQL
+Editor. The migration preserves existing users and password hashes but does
+**not** automatically convert `staff` accounts to `cashier`. It stops with a
+manual-review error when legacy `staff`, NULL, or unexpected role values are
+found. No role mapping is applied until the actual account roles are reviewed.
+Rollback instructions are documented beside the migration.
+
+Run local Phase 1 tests without a production database:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pytest -q
+```

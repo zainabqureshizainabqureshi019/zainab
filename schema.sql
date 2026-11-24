@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   user_id BIGSERIAL PRIMARY KEY,
   username VARCHAR(60) UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  role VARCHAR(10) NOT NULL DEFAULT 'staff' CHECK (role IN ('admin','staff')),
+  role VARCHAR(10) NOT NULL DEFAULT 'cashier' CHECK (role IN ('admin','manager','cashier')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE TABLE IF NOT EXISTS categories (
@@ -80,11 +80,6 @@ CREATE TABLE IF NOT EXISTS sale_items (
 CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
 CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(sale_date);
 CREATE INDEX IF NOT EXISTS idx_purchases_date ON purchases(purchase_date);
-
--- Initial administrator. Change this password immediately after first login.
-INSERT INTO users (username, password_hash, role)
-VALUES ('admin', crypt('ChangeMe123!', gen_salt('bf')), 'admin')
-ON CONFLICT (username) DO NOTHING;
 
 -- Starter categories are optional and safe to run more than once.
 INSERT INTO categories (name) VALUES ('Dairy'), ('Beverages'), ('Snacks'), ('Personal Care'), ('Household')

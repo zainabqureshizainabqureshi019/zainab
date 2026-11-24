@@ -1,8 +1,11 @@
 
 """Main FastAPI application for Smart Inventory."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from backend.config import validate_cors_origins, validate_jwt_config
 
 from backend.database import check_database
 from backend.products import router as products_router
@@ -15,17 +18,25 @@ from backend.users import router as users_router
 from backend.auth import router as auth_router
 
 
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    validate_cors_origins()
+    validate_jwt_config()
+    yield
+
+
 app = FastAPI(
     title="Smart Inventory & Sales Management System",
     description="Backend API for Smart Inventory",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
+cors_origins = validate_cors_origins()
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -31,7 +31,9 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
-JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
+from backend.config import validate_jwt_config
+
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "").strip()
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -49,11 +51,10 @@ class TokenResponse(BaseModel):
 def create_access_token(user_id: int) -> str:
     """Generate a signed JWT access token."""
 
-    if not JWT_SECRET_KEY:
-        raise RuntimeError("JWT_SECRET_KEY is not configured.")
+    secret, expiry = validate_jwt_config()
 
     expire = datetime.now(timezone.utc) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=expiry
     )
 
     payload = {
@@ -61,9 +62,16 @@ def create_access_token(user_id: int) -> str:
         "exp": expire
     }
 
+    issuer = os.getenv("JWT_ISSUER", "").strip()
+    audience = os.getenv("JWT_AUDIENCE", "").strip()
+    if issuer:
+        payload["iss"] = issuer
+    if audience:
+        payload["aud"] = audience
+
     return jwt.encode(
         payload,
-        JWT_SECRET_KEY,
+        secret,
         algorithm=JWT_ALGORITHM
     )
 
@@ -85,10 +93,17 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()):
 
             user = cursor.fetchone()
 
-    if user is None or not pwd_context.verify(
-        form_data.password,
-        user["password_hash"]
-    ):
+    password_valid = False
+    if user is not None:
+        try:
+            password_valid = pwd_context.verify(
+                form_data.password,
+                user["password_hash"],
+            )
+        except (TypeError, ValueError):
+            password_valid = False
+
+    if not password_valid:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",
@@ -122,13 +137,16 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
     )
 
     try:
-        if not JWT_SECRET_KEY:
-            raise RuntimeError("JWT_SECRET_KEY is not configured.")
+        secret, _ = validate_jwt_config()
+        issuer = os.getenv("JWT_ISSUER", "").strip()
+        audience = os.getenv("JWT_AUDIENCE", "").strip()
 
         payload = jwt.decode(
             token,
-            JWT_SECRET_KEY,
-            algorithms=[JWT_ALGORITHM]
+            secret,
+            algorithms=[JWT_ALGORITHM],
+            issuer=issuer or None,
+            audience=audience or None,
         )
 
         user_id = payload.get("sub")

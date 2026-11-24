@@ -145,12 +145,26 @@ def add_purchase_item(
                 SELECT purchase_id
                 FROM purchases
                 WHERE purchase_id = %s
+                FOR UPDATE
             """, (data.purchase_id,))
 
             if cursor.fetchone() is None:
                 raise HTTPException(
                     status_code=404,
                     detail="Purchase not found"
+                )
+
+            cursor.execute("""
+                SELECT product_id
+                FROM products
+                WHERE product_id = %s
+                FOR UPDATE
+            """, (data.product_id,))
+
+            if cursor.fetchone() is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Product not found"
                 )
 
             # line_total is generated automatically by Neon.
@@ -168,7 +182,13 @@ def add_purchase_item(
 
             new_item = dict(cursor.fetchone())
 
-            # Increase inventory quantity.
+            cursor.execute("""
+                SELECT quantity
+                FROM inventory
+                WHERE product_id = %s
+                FOR UPDATE
+            """, (data.product_id,))
+
             cursor.execute("""
                 INSERT INTO inventory (product_id, quantity)
                 VALUES (%s, %s)
@@ -181,10 +201,23 @@ def add_purchase_item(
 
             updated_inventory = dict(cursor.fetchone())
 
+            cursor.execute("""
+                UPDATE purchases
+                SET total_amount = (
+                    SELECT COALESCE(SUM(line_total), 0)
+                    FROM purchase_items
+                    WHERE purchase_id = %s
+                )
+                WHERE purchase_id = %s
+                RETURNING total_amount
+            """, (data.purchase_id, data.purchase_id))
+            updated_total = cursor.fetchone()["total_amount"]
+
         conn.commit()
 
     return {
         "message": "Purchase item added and inventory updated successfully",
         "purchase_item": new_item,
-        "inventory": updated_inventory
+        "inventory": updated_inventory,
+        "total_amount": updated_total
     }
