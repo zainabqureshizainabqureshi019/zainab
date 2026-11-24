@@ -16,6 +16,17 @@ from backend.sales import router as sales_router
 from backend.customers import router as customers_router
 from backend.users import router as users_router
 from backend.auth import router as auth_router
+from backend.categories import router as categories_router
+from fastapi.exceptions import RequestValidationError
+from fastapi import HTTPException
+import psycopg2
+
+from backend.errors import (
+    database_exception_handler,
+    http_exception_handler,
+    internal_exception_handler,
+    validation_exception_handler,
+)
 
 
 @asynccontextmanager
@@ -42,6 +53,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(psycopg2.Error, database_exception_handler)
+app.add_exception_handler(Exception, internal_exception_handler)
+
 
 # Register API routers
 app.include_router(products_router)
@@ -52,6 +68,7 @@ app.include_router(sales_router)
 app.include_router(customers_router)
 app.include_router(users_router)
 app.include_router(auth_router)
+app.include_router(categories_router)
 
 
 @app.get("/")

@@ -2,11 +2,12 @@
 """Customer Management APIs for Smart Inventory."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
 from backend.auth import get_current_user, require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/customers", tags=["Customers"])
@@ -17,17 +18,24 @@ ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 
 
 class CustomerCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1, max_length=150)
     phone: str | None = None
 
 
 class CustomerUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1, max_length=150)
     phone: str | None = None
 
 
 @router.get("/")
-def get_customers(current_user: dict = Depends(get_current_user)):
+def get_customers(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = Depends(get_current_user),
+):
     """Get all customers. All authenticated roles."""
 
     with get_connection() as conn:
@@ -36,7 +44,8 @@ def get_customers(current_user: dict = Depends(get_current_user)):
                 SELECT customer_id, name, phone, created_at
                 FROM customers
                 ORDER BY customer_id DESC
-            """)
+                LIMIT %s OFFSET %s
+            """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

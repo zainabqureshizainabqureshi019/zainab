@@ -4,12 +4,13 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg2.extras import RealDictCursor
 from passlib.context import CryptContext
 
 from backend.database import get_connection
 from backend.auth import require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -20,12 +21,16 @@ AdminOnly = Depends(require_roles("admin"))
 
 
 class UserCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     username: str = Field(..., min_length=3, max_length=100)
     password: str = Field(..., min_length=8)
     role: Literal["admin", "manager", "cashier"]
 
 
 class UserUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     username: str = Field(..., min_length=3, max_length=100)
     role: Literal["admin", "manager", "cashier"]
 
@@ -36,7 +41,10 @@ class PasswordChange(BaseModel):
 
 
 @router.get("/")
-def get_users(current_user: dict = AdminOnly):
+def get_users(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = AdminOnly,
+):
     """Get all users. Admin only."""
 
     with get_connection() as conn:
@@ -45,7 +53,8 @@ def get_users(current_user: dict = AdminOnly):
                 SELECT user_id, username, role, created_at
                 FROM users
                 ORDER BY user_id DESC
-            """)
+                LIMIT %s OFFSET %s
+            """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

@@ -2,11 +2,12 @@
 """Purchase Management APIs for Smart Inventory."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
 from backend.auth import require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/purchases", tags=["Purchases"])
@@ -17,6 +18,8 @@ ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 
 
 class PurchaseCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     supplier_id: int | None = Field(default=None, gt=0)
     notes: str | None = None
 
@@ -29,7 +32,10 @@ class PurchaseItemCreate(BaseModel):
 
 
 @router.get("/")
-def get_purchases(current_user: dict = ManagerOrAdmin):
+def get_purchases(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = ManagerOrAdmin,
+):
     """Get all purchases. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -45,7 +51,8 @@ def get_purchases(current_user: dict = ManagerOrAdmin):
                 LEFT JOIN suppliers s
                     ON p.supplier_id = s.supplier_id
                 ORDER BY p.purchase_id DESC
-            """)
+                LIMIT %s OFFSET %s
+            """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

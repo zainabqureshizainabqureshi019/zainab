@@ -2,17 +2,20 @@
 """Sales Management APIs for Smart Inventory."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
 from backend.auth import get_current_user
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/sales", tags=["Sales"])
 
 
 class SaleCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     customer_id: int | None = Field(default=None, gt=0)
     payment_method: str = Field(..., min_length=1)
 
@@ -38,7 +41,10 @@ def check_sale_access(sale, current_user):
 
 
 @router.get("/")
-def get_sales(current_user: dict = Depends(get_current_user)):
+def get_sales(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = Depends(get_current_user),
+):
     """Get sales according to user role."""
 
     with get_connection() as conn:
@@ -59,7 +65,12 @@ def get_sales(current_user: dict = Depends(get_current_user)):
                         ON s.customer_id = c.customer_id
                     WHERE s.user_id = %s
                     ORDER BY s.sale_id DESC
-                """, (current_user["user_id"],))
+                    LIMIT %s OFFSET %s
+                """, (
+                    current_user["user_id"],
+                    pagination.page_size,
+                    pagination.offset,
+                ))
 
             else:
                 cursor.execute("""
@@ -75,7 +86,8 @@ def get_sales(current_user: dict = Depends(get_current_user)):
                     LEFT JOIN customers c
                         ON s.customer_id = c.customer_id
                     ORDER BY s.sale_id DESC
-                """)
+                    LIMIT %s OFFSET %s
+                """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

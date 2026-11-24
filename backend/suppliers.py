@@ -2,11 +2,12 @@
 """Supplier APIs for Smart Inventory."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
 from backend.auth import require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
@@ -17,19 +18,26 @@ ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 
 
 class SupplierCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1)
     phone: str | None = None
     address: str | None = None
 
 
 class SupplierUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1)
     phone: str | None = None
     address: str | None = None
 
 
 @router.get("/")
-def get_suppliers(current_user: dict = ManagerOrAdmin):
+def get_suppliers(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = ManagerOrAdmin,
+):
     """Get all suppliers. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -38,7 +46,8 @@ def get_suppliers(current_user: dict = ManagerOrAdmin):
                 SELECT *
                 FROM suppliers
                 ORDER BY supplier_id
-            """)
+                LIMIT %s OFFSET %s
+            """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

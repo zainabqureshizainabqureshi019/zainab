@@ -9,6 +9,7 @@ from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
 from backend.auth import require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/inventory", tags=["Inventory"])
@@ -28,7 +29,10 @@ class InventoryUpdate(BaseModel):
 
 
 @router.get("/")
-def get_inventory(current_user: dict = ManagerOrAdmin):
+def get_inventory(
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = ManagerOrAdmin,
+):
     """Get all inventory records. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -44,7 +48,8 @@ def get_inventory(current_user: dict = ManagerOrAdmin):
                 JOIN products p
                     ON i.product_id = p.product_id
                 ORDER BY i.inventory_id
-            """)
+                LIMIT %s OFFSET %s
+            """, (pagination.page_size, pagination.offset))
 
             return [dict(row) for row in cursor.fetchall()]
 

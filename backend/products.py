@@ -6,10 +6,12 @@ from typing import Optional
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from fastapi import Query
 
 from backend.database import get_connection
 from backend.auth import require_roles
+from backend.pagination import Pagination, get_pagination
 
 
 router = APIRouter(prefix="/products", tags=["Products"])
@@ -21,6 +23,8 @@ AdminOnly = Depends(require_roles("admin"))
 
 
 class ProductCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     name: str = Field(..., min_length=1, max_length=150)
     sku: Optional[str] = Field(default=None, max_length=60)
     category_id: Optional[int] = None
@@ -31,16 +35,42 @@ class ProductCreate(BaseModel):
 
 
 @router.get("/")
-def get_products(current_user: dict = ManagerOrAdmin):
+def get_products(
+    search: str | None = Query(default=None, max_length=150),
+    pagination: Pagination = Depends(get_pagination),
+    current_user: dict = ManagerOrAdmin,
+):
     """Get all products. Admin and Manager only."""
 
+    search_value = search.strip() if search else ""
     with get_connection() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute("""
-                SELECT *
-                FROM products
-                ORDER BY product_id
-            """)
+            if search_value:
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM products
+                    WHERE name ILIKE %s OR COALESCE(sku, '') ILIKE %s
+                    ORDER BY product_id
+                    LIMIT %s OFFSET %s
+                    """,
+                    (
+                        f"%{search_value}%",
+                        f"%{search_value}%",
+                        pagination.page_size,
+                        pagination.offset,
+                    ),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT *
+                    FROM products
+                    ORDER BY product_id
+                    LIMIT %s OFFSET %s
+                    """,
+                    (pagination.page_size, pagination.offset),
+                )
 
             return [dict(row) for row in cursor.fetchall()]
 
