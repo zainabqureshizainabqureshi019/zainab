@@ -3,6 +3,8 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from backend.database import check_database
 from backend.products import router as products_router
@@ -41,6 +43,12 @@ app.include_router(sales_router)
 app.include_router(customers_router)
 app.include_router(users_router)
 app.include_router(auth_router)
+
+
+# Serve the static frontend from the same deployment as the API.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/frontend", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 
 @app.get("/")
