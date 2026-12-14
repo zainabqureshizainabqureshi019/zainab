@@ -6,6 +6,7 @@ Uses Neon PostgreSQL via DATABASE_URL.
 import os
 from contextlib import contextmanager
 from datetime import timezone
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -36,7 +37,18 @@ def _database_url() -> str:
             "to .env or .streamlit/secrets.toml."
         )
 
-    return value
+    parts = urlsplit(value)
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query.setdefault("sslmode", "require")
+    return urlunsplit(
+        (
+            parts.scheme,
+            parts.netloc,
+            parts.path,
+            urlencode(query),
+            parts.fragment,
+        )
+    )
 
 
 @contextmanager
@@ -44,7 +56,6 @@ def connection():
     conn = psycopg2.connect(
         _database_url(),
         connect_timeout=10,
-        sslmode="require",
     )
 
     try:

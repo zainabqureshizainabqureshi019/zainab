@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Inventory</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+</head>
+<body data-module="">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/frontend/" aria-label="Smart Inventory dashboard">
+        <span class="brand-mark">S</span>
+        <span><strong>Smart Inventory</strong><small>Store management</small></span>
+      </a>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-item" href="/frontend/">Dashboard</a>
+        <a class="nav-item" data-nav="products" href="/frontend/products.html">Products</a>
+        <a class="nav-item" data-nav="inventory" href="/frontend/inventory.html">Inventory</a>
+        <a class="nav-item" data-nav="sales" href="/frontend/sales.html">Sales</a>
+        <a class="nav-item" data-nav="purchases" href="/frontend/purchases.html">Purchases</a>
+        <a class="nav-item" data-nav="categories" href="/frontend/categories.html">Categories</a>
+        <a class="nav-item" data-nav="customers" href="/frontend/customers.html">Customers</a>
+        <a class="nav-item" data-nav="suppliers" href="/frontend/suppliers.html">Suppliers</a>
+        <a class="nav-item" data-nav="reports" href="/frontend/reports.html">Reports</a>
+        <a class="nav-item" data-nav="users" href="/frontend/users.html">Users</a>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="sidebarUserRole" class="role-badge">User</span>
+        <button id="logoutButton" class="button button-secondary" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div><p class="eyebrow">Workspace</p><strong id="topbarUsername">Loading...</strong></div>
+      </header>
+
+      <main class="content">
+        <div class="page-heading">
+          <div><p id="moduleEyebrow" class="eyebrow">Management</p><h1 id="moduleTitle">Module</h1></div>
+          <button id="addButton" class="button button-primary" type="button">Add new</button>
+        </div>
+        <div class="toolbar">
+          <input id="searchInput" class="search-field" type="search" placeholder="Search...">
+          <button id="refreshButton" class="button button-secondary" type="button">Refresh</button>
+        </div>
+        <div id="loadingState" class="loading-state">Loading...</div>
+        <div id="tableWrap" class="table-wrap" hidden></div>
+        <div class="toolbar" style="margin-top:12px">
+          <button id="previousPage" class="button button-secondary" type="button">Previous</button>
+          <span id="pageStatus" class="status-value">Page 1</span>
+          <button id="nextPage" class="button button-secondary" type="button">Next</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="formModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Record</h2>
+        <button id="closeModalButton" class="button button-secondary button-small" type="button">Close</button>
+      </div>
+      <form id="recordForm">
+        <div id="formFields" class="modal-body"></div>
+        <div id="formError" class="form-error" style="margin:0 20px 16px" role="alert" hidden></div>
+        <div class="modal-footer">
+          <button class="button button-secondary" id="cancelModalButton" type="button">Cancel</button>
+          <button id="saveButton" class="button button-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script src="/frontend/js/api.js"></script>
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/module.js"></script>
+</body>
+</html>

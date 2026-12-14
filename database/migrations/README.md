@@ -1,6 +1,7 @@
 # Database migrations
 
-Apply migrations manually in order using the Neon SQL Editor.
+Apply migrations only after verifying the target database. Never apply
+development seed migrations to Neon or production.
 
 For each migration:
 
@@ -38,3 +39,38 @@ ALTER TABLE users
 This rollback is not a role remapping operation. It only restores the old
 constraint; manual role review is still required for any account that is not
 `admin` or `staff`.
+
+## 002 - Checkout idempotency
+
+Forward migration: `002_checkout_idempotency.sql`
+
+This migration is non-destructive:
+
+- adds an optional, 128-character idempotency key to sales;
+- adds an optional creator and idempotency key to purchases;
+- adds an optional 64-character canonical request hash to sales and purchases;
+- creates partial unique indexes for replay protection.
+
+Do not apply until the database target is verified as an isolated development
+or test database. Existing sales and purchases remain valid with NULL keys.
+The guarded `database/apply_development_migrations.py` helper applies only
+migrations 002 and 003 to the explicitly configured local test database.
+
+Rollback, only with explicit approval:
+
+```sql
+DROP INDEX IF EXISTS uq_sales_user_idempotency;
+DROP INDEX IF EXISTS uq_purchases_user_idempotency;
+ALTER TABLE sales DROP COLUMN IF EXISTS idempotency_key;
+ALTER TABLE purchases DROP COLUMN IF EXISTS idempotency_key;
+ALTER TABLE purchases DROP COLUMN IF EXISTS created_by_user_id;
+```
+
+## 003 - Seed batch ownership
+
+Forward migration: `003_seed_batches.sql`
+
+Creates `seed_batches` and `seed_batch_records` to track exact seed-created
+records. Apply only to an isolated development/test database after explicit
+approval. Rollback scripts should use `SEED_BATCH_ID` and must verify the
+approved database identity before deleting mapped records.

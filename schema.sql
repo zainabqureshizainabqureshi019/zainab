@@ -50,7 +50,11 @@ CREATE TABLE IF NOT EXISTS purchases (
   supplier_id BIGINT REFERENCES suppliers(supplier_id) ON DELETE SET NULL,
   purchase_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   notes TEXT,
-  total_amount NUMERIC(12,2) NOT NULL DEFAULT 0
+  total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  created_by_user_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
+  idempotency_key VARCHAR(128),
+  request_hash VARCHAR(64)
+    CHECK (request_hash IS NULL OR CHAR_LENGTH(request_hash) = 64)
 );
 CREATE TABLE IF NOT EXISTS purchase_items (
   purchase_item_id BIGSERIAL PRIMARY KEY,
@@ -66,7 +70,10 @@ CREATE TABLE IF NOT EXISTS sales (
   user_id BIGINT REFERENCES users(user_id) ON DELETE SET NULL,
   sale_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   payment_method VARCHAR(30) NOT NULL DEFAULT 'Cash',
-  total_amount NUMERIC(12,2) NOT NULL DEFAULT 0
+  total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+  idempotency_key VARCHAR(128),
+  request_hash VARCHAR(64)
+    CHECK (request_hash IS NULL OR CHAR_LENGTH(request_hash) = 64)
 );
 CREATE TABLE IF NOT EXISTS sale_items (
   sale_item_id BIGSERIAL PRIMARY KEY,
@@ -80,6 +87,12 @@ CREATE TABLE IF NOT EXISTS sale_items (
 CREATE INDEX IF NOT EXISTS idx_products_name ON products(name);
 CREATE INDEX IF NOT EXISTS idx_sales_date ON sales(sale_date);
 CREATE INDEX IF NOT EXISTS idx_purchases_date ON purchases(purchase_date);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sales_user_idempotency
+  ON sales(user_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_purchases_user_idempotency
+  ON purchases(created_by_user_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 -- Starter categories are optional and safe to run more than once.
 INSERT INTO categories (name) VALUES ('Dairy'), ('Beverages'), ('Snacks'), ('Personal Care'), ('Household')

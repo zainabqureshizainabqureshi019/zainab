@@ -4,9 +4,9 @@ This FastAPI backend provides authentication, user management, products,
 inventory, suppliers, customers, purchases, sales, categories, health checks,
 and PostgreSQL connectivity for the existing Smart Inventory application.
 
-The Streamlit frontend remains independently deployed and may continue to use
-the existing database helpers while the backend integration is completed
-module by module.
+The primary frontend is the existing HTML, CSS, and vanilla JavaScript
+application in `frontend/`, served by FastAPI at `/frontend/`. The Streamlit
+application remains a separate fallback in `app.py`.
 
 ## Phase 2 foundation endpoints
 
@@ -16,6 +16,23 @@ module by module.
 - `PUT /categories/{category_id}` — update a category.
 - `DELETE /categories/{category_id}` — admin-only category deletion.
 
+## Phase 2 atomic checkout endpoint
+
+- `POST /sales/checkout` — atomically creates a complete sale.
+- The request contains an optional `customer_id`, a supported `payment_method`,
+  and a non-empty list of `product_id` and `quantity` items.
+- Duplicate product IDs are aggregated.
+- Unit prices are not accepted from the client; the backend uses
+  `products.sale_price`.
+- The existing `POST /sales/` and `POST /sales/items` endpoints remain
+  available for backward compatibility.
+
+## Business timezone
+
+API database sessions use `Asia/Karachi`. Dashboard and date-based report
+queries convert sale and purchase timestamps explicitly to that timezone before
+date grouping or filtering. Stored PostgreSQL timestamps are not modified.
+
 Existing collection endpoints accept `page` and `page_size` query parameters.
 The default is page 1 with 50 records; `page_size` is limited to 100. Existing
 list response shapes remain lists for backward compatibility.
@@ -23,6 +40,19 @@ list response shapes remain lists for backward compatibility.
 The `DELETE /categories/{category_id}` operation uses the existing schema:
 deleting a category sets referenced product `category_id` values to `NULL`
 through `ON DELETE SET NULL`.
+
+## Password changes and profit estimates
+
+Any authenticated user can change their own password through
+`POST /users/change-password`; the frontend exposes this control in the shared
+sidebar. The current password is required, and the new password must be at
+least 12 characters.
+
+Dashboard and sales-report profit is an estimate based on each product's
+current `cost_price`. The existing `sale_items` schema does not record the
+cost at sale time, so historical estimates can change when product costs are
+updated. Accurate historical profit requires a separately reviewed schema
+change.
 
 ## Local setup (run from the project root)
 

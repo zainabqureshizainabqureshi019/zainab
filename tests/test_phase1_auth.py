@@ -14,7 +14,6 @@ pytestmark = pytest.mark.unit
 
 from backend.auth import (  # noqa: E402
     JWT_ALGORITHM,
-    JWT_SECRET_KEY,
     create_access_token,
     pwd_context,
 )
@@ -31,7 +30,7 @@ def test_access_token_contains_expiring_subject():
     token = create_access_token(42)
     payload = jwt.decode(
         token,
-        JWT_SECRET_KEY,
+        os.getenv("JWT_SECRET_KEY"),
         algorithms=[JWT_ALGORITHM],
     )
 
@@ -58,7 +57,7 @@ def test_optional_jwt_issuer_and_audience_are_backward_compatible(monkeypatch):
     token = create_access_token(42)
     payload = jwt.decode(
         token,
-        JWT_SECRET_KEY,
+        os.getenv("JWT_SECRET_KEY"),
         algorithms=[JWT_ALGORITHM],
     )
 

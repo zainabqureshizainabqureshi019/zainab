@@ -1,7 +1,7 @@
-
 """PostgreSQL connection helpers for Smart Inventory."""
 
 import os
+import ipaddress
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -40,7 +40,17 @@ def get_database_url() -> str:
 
     parts = urlsplit(url)
     query = dict(parse_qsl(parts.query, keep_blank_values=True))
-    query.setdefault("sslmode", "require")
+    if "sslmode" not in query:
+        host = parts.hostname or ""
+        is_loopback = False
+        if host.lower() == "localhost":
+            is_loopback = True
+        else:
+            try:
+                is_loopback = ipaddress.ip_address(host).is_loopback
+            except ValueError:
+                is_loopback = False
+        query["sslmode"] = "prefer" if is_loopback else "require"
 
     return urlunsplit(
         (
@@ -59,10 +69,12 @@ def get_connection() -> Iterator[PGConnection]:
 
     conn = psycopg2.connect(
         get_database_url(),
-        connect_timeout=10
+        connect_timeout=10,
     )
 
     try:
+        with conn.cursor() as cursor:
+            cursor.execute("SET TIME ZONE 'Asia/Karachi'")
         yield conn
     except Exception:
         conn.rollback()

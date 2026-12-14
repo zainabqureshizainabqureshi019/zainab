@@ -9,7 +9,7 @@ from psycopg2.extras import RealDictCursor
 from passlib.context import CryptContext
 
 from backend.database import get_connection
-from backend.auth import require_roles
+from backend.auth import get_current_user, require_roles
 from backend.pagination import Pagination, get_pagination
 
 
@@ -24,7 +24,7 @@ class UserCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     username: str = Field(..., min_length=3, max_length=100)
-    password: str = Field(..., min_length=8)
+    password: str = Field(..., min_length=8, max_length=72)
     role: Literal["admin", "manager", "cashier"]
 
 
@@ -36,8 +36,8 @@ class UserUpdate(BaseModel):
 
 
 class PasswordChange(BaseModel):
-    current_password: str = Field(..., min_length=8)
-    new_password: str = Field(..., min_length=12)
+    current_password: str = Field(..., min_length=8, max_length=72)
+    new_password: str = Field(..., min_length=12, max_length=72)
 
 
 @router.get("/")
@@ -139,6 +139,27 @@ def update_user(
 
     with get_connection() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE")
+            cursor.execute(
+                "SELECT role FROM users WHERE user_id = %s",
+                (user_id,),
+            )
+            target = cursor.fetchone()
+            if target is None:
+                raise HTTPException(status_code=404, detail="User not found")
+
+            if target["role"] == "admin" and data.role != "admin":
+                cursor.execute(
+                    "SELECT COUNT(*) AS admin_count "
+                    "FROM users WHERE role = 'admin'",
+                )
+                admin_count = cursor.fetchone()["admin_count"]
+                if int(admin_count) <= 1:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Cannot demote the last administrator",
+                    )
+
             cursor.execute("""
                 SELECT user_id
                 FROM users
@@ -183,9 +204,9 @@ def update_user(
 @router.post("/change-password")
 def change_password(
     data: PasswordChange,
-    current_user: dict = AdminOnly
+    current_user: dict = Depends(get_current_user),
 ):
-    """Allow admin to securely change their own password."""
+    """Allow an authenticated user to securely change their own password."""
 
     with get_connection() as conn:
         with conn.cursor(cursor_factory=RealDictCursor) as cursor:

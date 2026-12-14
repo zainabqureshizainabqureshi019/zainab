@@ -21,14 +21,14 @@ class CustomerCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(..., min_length=1, max_length=150)
-    phone: str | None = None
+    phone: str | None = Field(default=None, max_length=30)
 
 
 class CustomerUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(..., min_length=1, max_length=150)
-    phone: str | None = None
+    phone: str | None = Field(default=None, max_length=30)
 
 
 @router.get("/")

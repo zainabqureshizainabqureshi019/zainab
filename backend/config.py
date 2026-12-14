@@ -4,6 +4,13 @@ import os
 from urllib.parse import urlsplit
 
 
+BUSINESS_TIMEZONE = "Asia/Karachi"
+
+
+def get_business_timezone() -> str:
+    return BUSINESS_TIMEZONE
+
+
 def validate_cors_origins() -> list[str]:
     environment = os.getenv("ENVIRONMENT", "development").strip().lower()
     configured = os.getenv("CORS_ORIGINS", "").strip()

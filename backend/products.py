@@ -2,6 +2,7 @@
 """Product CRUD APIs for Smart Inventory."""
 
 from typing import Optional
+from decimal import Decimal
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -27,10 +28,10 @@ class ProductCreate(BaseModel):
 
     name: str = Field(..., min_length=1, max_length=150)
     sku: Optional[str] = Field(default=None, max_length=60)
-    category_id: Optional[int] = None
-    supplier_id: Optional[int] = None
-    cost_price: float = Field(default=0, ge=0)
-    sale_price: float = Field(default=0, ge=0)
+    category_id: Optional[int] = Field(default=None, gt=0)
+    supplier_id: Optional[int] = Field(default=None, gt=0)
+    cost_price: Decimal = Field(default=Decimal("0"), ge=0)
+    sale_price: Decimal = Field(default=Decimal("0"), ge=0)
     reorder_level: int = Field(default=5, ge=0)
 
 

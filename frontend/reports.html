@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reports - Smart Inventory</title><link rel="stylesheet" href="/frontend/css/style.css"></head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/frontend/"><span class="brand-mark">S</span><span><strong>Smart Inventory</strong><small>Store management</small></span></a>
+      <nav class="nav-list"><a class="nav-item" href="/frontend/">Dashboard</a><a class="nav-item" href="/frontend/products.html">Products</a><a class="nav-item" href="/frontend/inventory.html">Inventory</a><a class="nav-item" href="/frontend/sales.html">Sales</a><a class="nav-item" href="/frontend/purchases.html">Purchases</a><a class="nav-item" href="/frontend/categories.html">Categories</a><a class="nav-item" href="/frontend/customers.html">Customers</a><a class="nav-item" href="/frontend/suppliers.html">Suppliers</a><a class="nav-item active" href="/frontend/reports.html">Reports</a><a class="nav-item" href="/frontend/users.html">Users</a></nav>
+      <div class="sidebar-footer"><span id="sidebarUserRole" class="role-badge">User</span><button id="logoutButton" class="button button-secondary" type="button">Sign out</button></div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar"><button id="menuButton" class="icon-button" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button><div><p class="eyebrow">Workspace</p><strong id="topbarUsername">Loading...</strong></div></header>
+      <main class="content">
+        <div class="page-heading"><div><p class="eyebrow">Analytics</p><h1>Reports</h1></div><button id="exportButton" class="button button-secondary" type="button">Export sales CSV</button></div>
+        <div class="filter-bar"><div class="field"><label for="fromDate">From</label><input id="fromDate" type="date"></div><div class="field"><label for="toDate">To</label><input id="toDate" type="date"></div><button id="applyFilters" class="button button-primary" type="button">Apply</button></div>
+        <div class="report-grid">
+          <article class="stat-card"><p>Sales revenue</p><strong id="salesRevenue">-</strong></article>
+          <article class="stat-card"><p>Sales bills</p><strong id="salesBills">-</strong></article>
+          <article class="stat-card"><p>Purchase amount</p><strong id="purchaseAmount">-</strong></article>
+          <article class="stat-card"><p>Estimated profit (current cost)</p><strong id="salesProfit">-</strong></article>
+        </div>
+        <section class="panel"><div class="panel-header"><div><p class="eyebrow">Sales</p><h2>Daily sales</h2></div></div><div id="salesReport" class="loading-state">Loading...</div></section>
+        <section class="panel" style="margin-top:16px"><div class="panel-header"><div><p class="eyebrow">Inventory</p><h2>Stock position</h2></div></div><div id="inventoryReport" class="loading-state">Loading...</div></section>
+      </main>
+    </div>
+  </div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <script src="/frontend/js/api.js"></script><script src="/frontend/js/auth.js"></script><script src="/frontend/js/reports.js"></script>
+</body>
+</html>

@@ -20,16 +20,16 @@ ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 class SupplierCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(..., min_length=1)
-    phone: str | None = None
+    name: str = Field(..., min_length=1, max_length=150)
+    phone: str | None = Field(default=None, max_length=30)
     address: str | None = None
 
 
 class SupplierUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(..., min_length=1)
-    phone: str | None = None
+    name: str = Field(..., min_length=1, max_length=150)
+    phone: str | None = Field(default=None, max_length=30)
     address: str | None = None
 
 
