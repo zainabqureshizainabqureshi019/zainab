@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Inventory - Dashboard</title>
+  <link rel="stylesheet" href="/frontend/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/frontend/" aria-label="Smart Inventory dashboard">
+        <span class="brand-mark">S</span>
+        <span>
+          <strong>Smart Inventory</strong>
+          <small>Store management</small>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-item active" href="/frontend/" data-page="dashboard">
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="/frontend/products.html" data-page="products">
+          <span>Products</span>
+        </a>
+        <a class="nav-item" href="/frontend/inventory.html" data-page="inventory">
+          <span>Inventory</span>
+        </a>
+        <a class="nav-item" href="/frontend/sales.html" data-page="sales">
+          <span>Sales</span>
+        </a>
+        <a class="nav-item" href="/frontend/purchases.html" data-page="purchases">
+          <span>Purchases</span>
+        </a>
+        <a class="nav-item" href="/frontend/categories.html" data-page="categories">
+          <span>Categories</span>
+        </a>
+        <a class="nav-item" href="/frontend/customers.html" data-page="customers">
+          <span>Customers</span>
+        </a>
+        <a class="nav-item" href="/frontend/suppliers.html" data-page="suppliers">
+          <span>Suppliers</span>
+        </a>
+        <a class="nav-item" href="/frontend/reports.html" data-page="reports">
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span id="sidebarUserRole" class="role-badge">User</span>
+        <button id="logoutButton" class="button button-secondary" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button id="menuButton" class="icon-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div>
+          <p class="eyebrow">Workspace</p>
+          <strong id="topbarUsername">Loading...</strong>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Business overview</p>
+            <h1>Dashboard</h1>
+          </div>
+          <button id="refreshDashboard" class="button button-secondary" type="button">Refresh</button>
+        </div>
+
+        <div id="loadingState" class="loading-state" aria-live="polite">Loading dashboard...</div>
+        <div id="dashboardContent" hidden>
+          <section class="stat-grid" aria-label="Dashboard summary">
+            <article class="stat-card"><p>Active products</p><strong id="activeProducts">-</strong></article>
+            <article class="stat-card"><p>Units in stock</p><strong id="unitsInStock">-</strong></article>
+            <article class="stat-card"><p>Low-stock items</p><strong id="lowStockItems">-</strong></article>
+            <article class="stat-card"><p>Today's sales</p><strong id="todaysSales">-</strong></article>
+            <article class="stat-card"><p>Categories</p><strong id="totalCategories">-</strong></article>
+            <article class="stat-card"><p>Inventory value</p><strong id="inventoryValue">-</strong></article>
+            <article class="stat-card"><p>Total sales</p><strong id="totalSales">-</strong></article>
+            <article class="stat-card"><p>Total purchases</p><strong id="totalPurchases">-</strong></article>
+            <article class="stat-card"><p>Estimated profit (current cost)</p><strong id="profit">-</strong></article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Live status</p>
+                <h2>System overview</h2>
+              </div>
+            </div>
+            <div id="apiStatus" class="status-list"></div>
+          </section>
+          <section class="panel" style="margin-top:16px">
+            <div class="panel-header">
+              <div><p class="eyebrow">Latest activity</p><h2>Recent transactions</h2></div>
+            </div>
+            <div id="recentTransactions" class="status-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script src="/frontend/js/api.js"></script>
+  <script src="/frontend/js/auth.js"></script>
+  <script src="/frontend/js/app.js"></script>
+</body>
+</html>
