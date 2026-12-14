@@ -1,0 +1,50 @@
+name: Populate demo master data
+
+on:
+  push:
+    branches:
+      - upgrade/erp-phase-1
+    paths:
+      - database/demo_master_data.sql
+      - .github/workflows/populate-demo-data.yml
+  workflow_dispatch:
+    inputs:
+      confirm_demo_seed:
+        description: Type YES to confirm adding fictional demo master data to the configured Neon database
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    if: ${{ github.event_name == 'push' || inputs.confirm_demo_seed == 'YES' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: upgrade/erp-phase-1
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Validate secret exists
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ]; then
+            echo "::error::Repository secret NEON_DATABASE_URL is missing."
+            exit 1
+          fi
+
+      - name: Apply idempotent demo master-data seed
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          psql "$NEON_DATABASE_URL" \
+            --set=ON_ERROR_STOP=1 \
+            --file=database/demo_master_data.sql
