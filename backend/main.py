@@ -15,6 +15,7 @@ from backend.sales import router as sales_router
 from backend.customers import router as customers_router
 from backend.users import router as users_router
 from backend.auth import router as auth_router
+from backend.dashboard import router as dashboard_router
 
 
 app = FastAPI(
@@ -43,6 +44,7 @@ app.include_router(sales_router)
 app.include_router(customers_router)
 app.include_router(users_router)
 app.include_router(auth_router)
+app.include_router(dashboard_router)
 
 
 # Serve the static frontend from the same deployment as the API.
