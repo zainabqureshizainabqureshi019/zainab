@@ -1,6 +1,6 @@
 -- Smart Inventory: additive, clearly labelled demo data
--- Review before running. Execute ONLY against a dedicated demo database/branch.
--- This script never deletes or overwrites existing business records.
+-- Run against the Neon production branch ONLY after confirming you want demo sales included in live dashboard totals.
+-- Additive transaction: preserves existing business records; a second run stops on demo markers to prevent duplicates.
 BEGIN;
 
 DO $$
