@@ -83,13 +83,16 @@ INSERT INTO public.inventory (product_id, quantity)
 SELECT product_id, 30
 FROM _demo_products;
 
-CREATE TEMP TABLE _demo_purchase ON COMMIT DROP AS
-INSERT INTO public.purchases (supplier_id, notes, total_amount)
-SELECT supplier_id,
-       'DEMO DATA ONLY - pakistani-supermarket-sample-v2',
-       (SELECT SUM(cost_price * 30) FROM _demo_products)
-FROM _demo_supplier
-RETURNING purchase_id;
+CREATE TEMP TABLE _demo_purchase (purchase_id BIGINT) ON COMMIT DROP;
+WITH inserted AS (
+  INSERT INTO public.purchases (supplier_id, notes, total_amount)
+  SELECT supplier_id,
+         'DEMO DATA ONLY - pakistani-supermarket-sample-v2',
+         (SELECT SUM(cost_price * 30) FROM _demo_products)
+  FROM _demo_supplier
+  RETURNING purchase_id
+)
+INSERT INTO _demo_purchase SELECT purchase_id FROM inserted;
 
 INSERT INTO public.purchase_items (purchase_id, product_id, quantity, unit_cost)
 SELECT pu.purchase_id, p.product_id, 30, p.cost_price
@@ -105,15 +108,21 @@ JOIN _demo_products p ON
   (c.name LIKE '%03' AND p.sku='DEMO-2026-BISCUIT-001') OR
   (c.name LIKE '%04' AND p.sku='DEMO-2026-JUICE-001');
 
-CREATE TEMP TABLE _demo_sales ON COMMIT DROP AS
-INSERT INTO public.sales (customer_id, user_id, payment_method, total_amount)
-SELECT plan.customer_id, admin.user_id, 'Cash',
-       plan.sale_price * plan.quantity
-FROM _demo_sale_plan plan
-CROSS JOIN LATERAL (
-  SELECT user_id FROM public.users WHERE role='admin' ORDER BY user_id LIMIT 1
-) admin
-RETURNING sale_id, customer_id;
+CREATE TEMP TABLE _demo_sales (
+  sale_id BIGINT,
+  customer_id BIGINT
+) ON COMMIT DROP;
+WITH inserted AS (
+  INSERT INTO public.sales (customer_id, user_id, payment_method, total_amount)
+  SELECT plan.customer_id, admin.user_id, 'Cash',
+         plan.sale_price * plan.quantity
+  FROM _demo_sale_plan plan
+  CROSS JOIN LATERAL (
+    SELECT user_id FROM public.users WHERE role='admin' ORDER BY user_id LIMIT 1
+  ) admin
+  RETURNING sale_id, customer_id
+)
+INSERT INTO _demo_sales SELECT sale_id, customer_id FROM inserted;
 
 INSERT INTO public.sale_items (sale_id, product_id, quantity, unit_price)
 SELECT s.sale_id, plan.product_id, plan.quantity, plan.sale_price
