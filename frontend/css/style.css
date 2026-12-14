@@ -491,3 +491,97 @@ button, input, select, textarea { font: inherit; }
   .filter-bar { align-items: stretch; flex-direction: column; }
   .filter-bar .field { min-width: 0; }
 }
+
+
+/* Blue-forward visual refresh: consistent on desktop and mobile. */
+:root {
+  --navy: #142b4a;
+  --blue: #2468a5;
+  --blue-dark: #194f83;
+  --teal: #19a6a0;
+  --canvas: #eaf1f8;
+  --border: #d3dfeb;
+  --text: #172d49;
+  --muted: #60758e;
+  --shadow: 0 10px 26px rgba(20, 43, 74, 0.09);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at top right, rgba(36, 104, 165, 0.09), transparent 38%),
+    var(--canvas);
+}
+
+.topbar {
+  background: linear-gradient(105deg, #142b4a 0%, #1d4773 100%);
+  border-bottom-color: #244e78;
+  color: #fff;
+}
+
+.topbar .eyebrow { color: #b9cce0; }
+.topbar strong { color: #fff; }
+
+.icon-button {
+  border-color: rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.10);
+}
+.icon-button span { background: #fff; }
+
+.content { color: var(--text); }
+.page-heading h1, .panel h2 { color: #142b4a; }
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #d0deeb;
+  border-top: 3px solid var(--blue);
+  background: linear-gradient(145deg, #ffffff 0%, #f1f7fd 100%);
+  box-shadow: 0 9px 24px rgba(20, 43, 74, 0.08);
+}
+.stat-card:nth-child(4n + 2) { border-top-color: #19a6a0; }
+.stat-card:nth-child(4n + 3) { border-top-color: #4b83b8; }
+.stat-card:nth-child(4n) { border-top-color: #6a9ac6; }
+.stat-card strong { color: #142b4a; }
+
+.panel {
+  border-color: #d0deeb;
+  background: linear-gradient(145deg, #ffffff 0%, #f8fbff 100%);
+}
+.status-row {
+  border-color: #d7e3ef;
+  background: #f1f6fb;
+}
+
+.button-primary,
+.page-heading .button-secondary {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+}
+.button-primary:hover,
+.page-heading .button-secondary:hover {
+  background: var(--blue-dark);
+}
+.button-secondary {
+  border-color: #c9d8e7;
+  color: #194f83;
+}
+
+.data-table th { background: #eaf2fa; color: #345b80; }
+.table-wrap { border-color: #d0deeb; }
+
+@media (max-width: 980px) {
+  .topbar {
+    background: linear-gradient(105deg, #142b4a 0%, #1d4773 100%);
+  }
+  .sidebar { background: #142b4a; }
+}
+
+@media (max-width: 680px) {
+  .content {
+    background: transparent;
+  }
+  .page-heading { align-items: center; }
+  .stat-card { padding: 20px; }
+  .stat-card p { color: #60758e; }
+}
