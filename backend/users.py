@@ -22,7 +22,7 @@ AdminOnly = Depends(require_roles("admin"))
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=100)
     password: str = Field(..., min_length=8)
-    role: Literal["admin", "manager", "cashier"]
+    role: Literal["admin", "manager", "cashier", "viewer"]
 
 
 class UserUpdate(BaseModel):

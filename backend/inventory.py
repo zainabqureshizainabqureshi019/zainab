@@ -16,6 +16,7 @@ router = APIRouter(prefix="/inventory", tags=["Inventory"])
 
 # Admin and Manager permissions
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 
 
 class InventoryCreate(BaseModel):
@@ -28,7 +29,7 @@ class InventoryUpdate(BaseModel):
 
 
 @router.get("/")
-def get_inventory(current_user: dict = ManagerOrAdmin):
+def get_inventory(current_user: dict = ReadAccess):
     """Get all inventory records. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -52,7 +53,7 @@ def get_inventory(current_user: dict = ManagerOrAdmin):
 @router.get("/{inventory_id}")
 def get_inventory_by_id(
     inventory_id: int,
-    current_user: dict = ManagerOrAdmin
+    current_user: dict = ReadAccess
 ):
     """Get one inventory record. Admin and Manager only."""
 

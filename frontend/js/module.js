@@ -30,7 +30,7 @@
         ["reorder_level", "Reorder level", "number", true],
       ],
       delete: true,
-      allowedRoles: ["admin", "manager"],
+      allowedRoles: ["admin", "manager", "viewer"],
     },
     categories: {
       title: "Categories",
@@ -58,7 +58,7 @@
         ["quantity", "Quantity", "number", true],
       ],
       updateOnly: true,
-      allowedRoles: ["admin", "manager"],
+      allowedRoles: ["admin", "manager", "viewer"],
     },
     customers: {
       title: "Customers",
@@ -80,7 +80,7 @@
         ["phone", "Phone", "text", false],
         ["address", "Address", "textarea", false],
       ],
-      allowedRoles: ["admin", "manager"],
+      allowedRoles: ["admin", "manager", "viewer"],
     },
     users: {
       title: "Users",
@@ -114,6 +114,8 @@
   let records = [];
   let optionCache = {};
   let currentPage = 1;
+  let userRole = "";
+  let userRole = "";
 
   function escapeHtml(value) {
     if (value === null || value === undefined) return "";
@@ -168,6 +170,8 @@
     }
 
     const headers = config.columns.map((column) => `<th>${escapeHtml(column[1])}</th>`).join("");
+    const canEdit = userRole !== "viewer";
+    const canEdit = userRole !== "viewer";
     const rows = records.map((record) => {
       const cells = config.columns.map((column) => {
         let value = record[column[0]];
@@ -176,9 +180,9 @@
         else value = escapeHtml(value);
         return `<td>${value}</td>`;
       }).join("");
-      const editButton = `<button class="button button-secondary button-small" type="button" data-edit="${record[config.id]}">Edit</button>`;
+      const editButton = canEdit ? `<button class="button button-secondary button-small" type="button" data-edit="${record[config.id]}">Edit</button>` : "";
       let deleteButton = "";
-      if (config.delete) {
+      if (config.delete && canEdit) {
         deleteButton = `<button class="button button-danger button-small" type="button" data-delete="${record[config.id]}">${moduleName === "categories" ? "Delete" : "Deactivate"}</button>`;
       }
       return `<tr>${cells}<td><div class="table-actions">${editButton}${deleteButton}</div></td></tr>`;
@@ -186,7 +190,7 @@
 
     tableWrap.innerHTML = `
       <table class="data-table">
-        <thead><tr>${headers}<th>Actions</th></tr></thead>
+        <thead><tr>${headers}${canEdit ? "<th>Actions</th>" : ""}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
     `;
@@ -396,12 +400,16 @@
       window.location.replace("/frontend/");
       return;
     }
+    userRole = user.role;
+    userRole = user.role;
     document.getElementById("topbarUsername").textContent = user.username;
     document.getElementById("sidebarUserRole").textContent = user.role;
     document.getElementById("moduleTitle").textContent = config.title;
     document.getElementById("moduleEyebrow").textContent = config.eyebrow;
     document.title = `${config.title} - Smart Inventory`;
     document.querySelector(`[data-nav="${moduleName}"]`)?.classList.add("active");
+    if (user.role === "viewer") addButton.hidden = true;
+    if (user.role === "viewer") addButton.hidden = true;
     if (config.updateOnly) document.getElementById("addButton").textContent = "Add inventory";
     if (moduleName === "users") document.getElementById("addButton").textContent = "Add user";
     await loadRecords();

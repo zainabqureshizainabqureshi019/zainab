@@ -14,6 +14,7 @@ router = APIRouter(prefix="/customers", tags=["Customers"])
 
 # Admin and Manager permissions for updates
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
+CustomerAccess = Depends(require_roles("admin", "manager", "cashier"))
 
 
 class CustomerCreate(BaseModel):
@@ -27,7 +28,7 @@ class CustomerUpdate(BaseModel):
 
 
 @router.get("/")
-def get_customers(current_user: dict = Depends(get_current_user)):
+def get_customers(current_user: dict = CustomerAccess):
     """Get all customers. All authenticated roles."""
 
     with get_connection() as conn:
@@ -44,7 +45,7 @@ def get_customers(current_user: dict = Depends(get_current_user)):
 @router.get("/{customer_id}")
 def get_customer_by_id(
     customer_id: int,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = CustomerAccess
 ):
     """Get one customer. All authenticated roles."""
 
@@ -70,7 +71,7 @@ def get_customer_by_id(
 @router.post("/", status_code=201)
 def create_customer(
     data: CustomerCreate,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = CustomerAccess
 ):
     """Create a customer. All authenticated roles."""
 

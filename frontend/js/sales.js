@@ -201,6 +201,10 @@
   async function initialize() {
     const user = await auth.requireAuth();
     if (!user) return;
+    if (user.role === "viewer") {
+      window.location.replace("/frontend/");
+      return;
+    }
     document.getElementById("topbarUsername").textContent = user.username;
     document.getElementById("sidebarUserRole").textContent = user.role;
     ["products","inventory","purchases","categories","suppliers","reports","users"].forEach((name) => {

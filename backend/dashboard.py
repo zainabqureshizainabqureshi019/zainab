@@ -7,7 +7,7 @@ from backend.auth import require_roles
 from backend.database import get_connection
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
-AdminOrManager = Depends(require_roles("admin", "manager"))
+AdminOrManager = Depends(require_roles("admin", "manager", "viewer"))
 
 
 @router.get("/summary")
@@ -96,12 +96,12 @@ def get_dashboard_summary(current_user: dict = AdminOrManager):
 
             cursor.execute("""
                 SELECT s.sale_id, s.sale_date, s.total_amount,
-                       COALESCE(c.name, 'Walk-in') AS customer_name
+                       CASE WHEN %s = 'viewer' THEN 'Customer' ELSE COALESCE(c.name, 'Walk-in') END AS customer_name
                 FROM sales s
                 LEFT JOIN customers c ON c.customer_id = s.customer_id
                 ORDER BY s.sale_date DESC, s.sale_id DESC
                 LIMIT 5
-            """)
+            """, (current_user["role"],))
             recent_sales = [dict(row) for row in cursor.fetchall()]
 
             cursor.execute("""

@@ -6,10 +6,11 @@ from pydantic import BaseModel, Field
 from psycopg2.extras import RealDictCursor
 
 from backend.database import get_connection
-from backend.auth import get_current_user
+from backend.auth import get_current_user, require_roles
 
 
 router = APIRouter(prefix="/sales", tags=["Sales"])
+CashierOrAbove = Depends(require_roles("admin", "manager", "cashier"))
 
 
 class SaleCreate(BaseModel):
@@ -142,7 +143,7 @@ def get_sale_by_id(
 @router.post("/", status_code=201)
 def create_sale(
     data: SaleCreate,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = CashierOrAbove
 ):
     """Create a sale for the authenticated user."""
 
@@ -173,7 +174,7 @@ def create_sale(
 @router.post("/items", status_code=201)
 def add_sale_item(
     data: SaleItemCreate,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = CashierOrAbove
 ):
     """Add sale item, reduce inventory and update bill."""
 
