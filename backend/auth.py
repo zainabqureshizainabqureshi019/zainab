@@ -35,7 +35,7 @@ JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-ALLOWED_ROLES = {"admin", "manager", "cashier"}
+ALLOWED_ROLES = {"admin", "manager", "cashier", "viewer"}
 
 
 class TokenResponse(BaseModel):
