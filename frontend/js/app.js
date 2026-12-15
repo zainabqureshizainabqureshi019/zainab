@@ -109,7 +109,7 @@
         link.style.display = (
           user.role === "admin" ||
           user.role === "manager" ||
-          link.dataset.page === "sales"
+          (user.role === "viewer" && ["products", "inventory", "purchases", "suppliers"].includes(link.dataset.page))
         ) ? "" : "none";
       }
     });
