@@ -105,7 +105,9 @@
     setText("topbarUsername", user.username);
     setText("sidebarUserRole", user.role);
     document.querySelectorAll("[data-page]").forEach((link) => {
-      if (link.dataset.page !== "dashboard") {
+      if (link.dataset.page === "users") {
+        link.style.display = user.role === "admin" ? "" : "none";
+      } else if (link.dataset.page !== "dashboard") {
         link.style.display = (
           user.role === "admin" ||
           user.role === "manager" ||
