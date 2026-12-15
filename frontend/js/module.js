@@ -115,6 +115,7 @@
   let optionCache = {};
   let currentPage = 1;
   let userRole = "";
+  let userRole = "";
 
   function escapeHtml(value) {
     if (value === null || value === undefined) return "";
@@ -169,6 +170,7 @@
     }
 
     const headers = config.columns.map((column) => `<th>${escapeHtml(column[1])}</th>`).join("");
+    const canEdit = userRole !== "viewer";
     const canEdit = userRole !== "viewer";
     const rows = records.map((record) => {
       const cells = config.columns.map((column) => {
@@ -399,12 +401,14 @@
       return;
     }
     userRole = user.role;
+    userRole = user.role;
     document.getElementById("topbarUsername").textContent = user.username;
     document.getElementById("sidebarUserRole").textContent = user.role;
     document.getElementById("moduleTitle").textContent = config.title;
     document.getElementById("moduleEyebrow").textContent = config.eyebrow;
     document.title = `${config.title} - Smart Inventory`;
     document.querySelector(`[data-nav="${moduleName}"]`)?.classList.add("active");
+    if (user.role === "viewer") addButton.hidden = true;
     if (user.role === "viewer") addButton.hidden = true;
     if (config.updateOnly) document.getElementById("addButton").textContent = "Add inventory";
     if (moduleName === "users") document.getElementById("addButton").textContent = "Add user";
