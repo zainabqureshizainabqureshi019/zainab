@@ -17,6 +17,7 @@ router = APIRouter(prefix="/products", tags=["Products"])
 
 # Permission rules
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 AdminOnly = Depends(require_roles("admin"))
 
 
@@ -31,7 +32,7 @@ class ProductCreate(BaseModel):
 
 
 @router.get("/")
-def get_products(current_user: dict = ManagerOrAdmin):
+def get_products(current_user: dict = ReadAccess):
     """Get all products. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -48,7 +49,7 @@ def get_products(current_user: dict = ManagerOrAdmin):
 @router.get("/{product_id}")
 def get_product(
     product_id: int,
-    current_user: dict = ManagerOrAdmin
+    current_user: dict = ReadAccess
 ):
     """Get one product. Admin and Manager only."""
 
