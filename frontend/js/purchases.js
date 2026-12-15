@@ -163,12 +163,19 @@
   async function initialize() {
     const user = await auth.requireAuth();
     if (!user) return;
-    if (!["admin", "manager"].includes(user.role)) {
+    if (!["admin", "manager", "viewer"].includes(user.role)) {
       window.location.replace("/frontend/");
       return;
     }
     document.getElementById("topbarUsername").textContent = user.username;
     document.getElementById("sidebarUserRole").textContent = user.role;
+    if (user.role === "viewer") {
+      document.getElementById("purchaseForm").hidden = true;
+      document.querySelectorAll(".nav-item").forEach((link) => {
+        const href = link.getAttribute("href");
+        if (!["/frontend/", "/frontend/products.html", "/frontend/inventory.html", "/frontend/purchases.html", "/frontend/suppliers.html"].includes(href)) link.style.display = "none";
+      });
+    }
     try {
       await loadOptions();
     } catch (error) {
