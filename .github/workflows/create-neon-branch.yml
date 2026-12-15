@@ -1,0 +1,35 @@
+name: Create isolated Neon branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch_name:
+        description: "Name for the new Neon branch (for example class-demo)"
+        required: true
+        type: string
+      parent_branch_id:
+        description: "Neon parent branch ID (copy from Neon Console)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  create-neon-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create isolated Neon branch
+        id: create-branch
+        uses: neondatabase/create-branch-action@v5
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          parent: ${{ inputs.parent_branch_id }}
+          branch_name: ${{ inputs.branch_name }}
+          username: ${{ vars.NEON_DATABASE_USER }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Report created branch
+        run: |
+          echo "Neon branch created successfully."
+          echo "Branch ID: ${{ steps.create-branch.outputs.branch_id }}"
