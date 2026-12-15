@@ -17,6 +17,7 @@ router = APIRouter(prefix="/inventory", tags=["Inventory"])
 # Admin and Manager permissions
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 
 
 class InventoryCreate(BaseModel):
