@@ -11,6 +11,7 @@ from backend.auth import get_current_user, require_roles
 
 router = APIRouter(prefix="/sales", tags=["Sales"])
 CashierOrAbove = Depends(require_roles("admin", "manager", "cashier"))
+SalesReadAccess = Depends(require_roles("admin", "manager", "cashier"))
 
 
 class SaleCreate(BaseModel):
@@ -39,7 +40,7 @@ def check_sale_access(sale, current_user):
 
 
 @router.get("/")
-def get_sales(current_user: dict = Depends(get_current_user)):
+def get_sales(current_user: dict = SalesReadAccess):
     """Get sales according to user role."""
 
     with get_connection() as conn:
@@ -84,7 +85,7 @@ def get_sales(current_user: dict = Depends(get_current_user)):
 @router.get("/{sale_id}")
 def get_sale_by_id(
     sale_id: int,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = SalesReadAccess
 ):
     """Get one sale with items, subject to role permissions."""
 
