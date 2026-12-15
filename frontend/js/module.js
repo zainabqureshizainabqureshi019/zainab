@@ -91,7 +91,7 @@
       fields: [
         ["username", "Username", "text", true],
         ["password", "Password", "password", true],
-        ["role", "Role", "select", true, null, ["admin", "manager", "cashier"]],
+        ["role", "Role", "select", true, null, ["admin", "manager", "cashier", "viewer"]],
       ],
       allowedRoles: ["admin"],
     },
@@ -114,7 +114,6 @@
   let records = [];
   let optionCache = {};
   let currentPage = 1;
-  let userRole = "";
   let userRole = "";
 
   function escapeHtml(value) {
@@ -171,7 +170,6 @@
 
     const headers = config.columns.map((column) => `<th>${escapeHtml(column[1])}</th>`).join("");
     const canEdit = userRole !== "viewer";
-    const canEdit = userRole !== "viewer";
     const rows = records.map((record) => {
       const cells = config.columns.map((column) => {
         let value = record[column[0]];
@@ -185,7 +183,7 @@
       if (config.delete && canEdit) {
         deleteButton = `<button class="button button-danger button-small" type="button" data-delete="${record[config.id]}">${moduleName === "categories" ? "Delete" : "Deactivate"}</button>`;
       }
-      return `<tr>${cells}<td><div class="table-actions">${editButton}${deleteButton}</div></td></tr>`;
+      return `<tr>${cells}${canEdit ? `<td><div class="table-actions">${editButton}${deleteButton}</div></td>` : ""}</tr>`;
     }).join("");
 
     tableWrap.innerHTML = `
@@ -401,15 +399,18 @@
       return;
     }
     userRole = user.role;
-    userRole = user.role;
     document.getElementById("topbarUsername").textContent = user.username;
     document.getElementById("sidebarUserRole").textContent = user.role;
     document.getElementById("moduleTitle").textContent = config.title;
     document.getElementById("moduleEyebrow").textContent = config.eyebrow;
     document.title = `${config.title} - Smart Inventory`;
     document.querySelector(`[data-nav="${moduleName}"]`)?.classList.add("active");
-    if (user.role === "viewer") addButton.hidden = true;
-    if (user.role === "viewer") addButton.hidden = true;
+    if (user.role === "viewer") {
+      addButton.hidden = true;
+      document.querySelectorAll("[data-nav]").forEach((link) => {
+        if (!["products", "inventory", "purchases", "suppliers"].includes(link.dataset.nav)) link.style.display = "none";
+      });
+    }
     if (config.updateOnly) document.getElementById("addButton").textContent = "Add inventory";
     if (moduleName === "users") document.getElementById("addButton").textContent = "Add user";
     await loadRecords();

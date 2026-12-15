@@ -27,7 +27,7 @@ class UserCreate(BaseModel):
 
 class UserUpdate(BaseModel):
     username: str = Field(..., min_length=3, max_length=100)
-    role: Literal["admin", "manager", "cashier"]
+    role: Literal["admin", "manager", "cashier", "viewer"]
 
 
 class PasswordChange(BaseModel):
