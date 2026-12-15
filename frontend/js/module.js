@@ -91,7 +91,7 @@
       fields: [
         ["username", "Username", "text", true],
         ["password", "Password", "password", true],
-        ["role", "Role", "select", true, null, ["admin", "manager", "cashier"]],
+        ["role", "Role", "select", true, null, ["admin", "manager", "cashier", "viewer"]],
       ],
       allowedRoles: ["admin"],
     },
@@ -405,7 +405,12 @@
     document.getElementById("moduleEyebrow").textContent = config.eyebrow;
     document.title = `${config.title} - Smart Inventory`;
     document.querySelector(`[data-nav="${moduleName}"]`)?.classList.add("active");
-    if (user.role === "viewer") addButton.hidden = true;
+    if (user.role === "viewer") {
+      addButton.hidden = true;
+      document.querySelectorAll("[data-nav]").forEach((link) => {
+        if (!["products", "inventory", "purchases", "suppliers"].includes(link.dataset.nav)) link.style.display = "none";
+      });
+    }
     if (config.updateOnly) document.getElementById("addButton").textContent = "Add inventory";
     if (moduleName === "users") document.getElementById("addButton").textContent = "Add user";
     await loadRecords();
