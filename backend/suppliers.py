@@ -14,6 +14,7 @@ router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
 
 # Admin and Manager permissions
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 
 
 class SupplierCreate(BaseModel):
@@ -29,7 +30,7 @@ class SupplierUpdate(BaseModel):
 
 
 @router.get("/")
-def get_suppliers(current_user: dict = ManagerOrAdmin):
+def get_suppliers(current_user: dict = ReadAccess):
     """Get all suppliers. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -46,7 +47,7 @@ def get_suppliers(current_user: dict = ManagerOrAdmin):
 @router.get("/{supplier_id}")
 def get_supplier_by_id(
     supplier_id: int,
-    current_user: dict = ManagerOrAdmin
+    current_user: dict = ReadAccess
 ):
     """Get one supplier. Admin and Manager only."""
 
