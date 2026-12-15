@@ -14,6 +14,7 @@ router = APIRouter(prefix="/purchases", tags=["Purchases"])
 
 # Admin and Manager permissions
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 
 
 class PurchaseCreate(BaseModel):
@@ -29,7 +30,7 @@ class PurchaseItemCreate(BaseModel):
 
 
 @router.get("/")
-def get_purchases(current_user: dict = ManagerOrAdmin):
+def get_purchases(current_user: dict = ReadAccess):
     """Get all purchases. Admin and Manager only."""
 
     with get_connection() as conn:
@@ -53,7 +54,7 @@ def get_purchases(current_user: dict = ManagerOrAdmin):
 @router.get("/{purchase_id}")
 def get_purchase_by_id(
     purchase_id: int,
-    current_user: dict = ManagerOrAdmin
+    current_user: dict = ReadAccess
 ):
     """Get one purchase with its items. Admin and Manager only."""
 
