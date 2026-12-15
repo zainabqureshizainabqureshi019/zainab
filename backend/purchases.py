@@ -15,6 +15,7 @@ router = APIRouter(prefix="/purchases", tags=["Purchases"])
 # Admin and Manager permissions
 ManagerOrAdmin = Depends(require_roles("admin", "manager"))
 ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
+ReadAccess = Depends(require_roles("admin", "manager", "viewer"))
 
 
 class PurchaseCreate(BaseModel):
